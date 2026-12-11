@@ -1,0 +1,120 @@
+{% load static %}
+{% load django_bootstrap5 %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    {% bootstrap_css %}
+    <title>Каталог</title>
+</head>
+<body>
+    <!-- Шапка с логотипом -->
+    <div class="d-flex justify-content-between align-items-center p-3" style="background-color: #D2F6E7;">
+        <div class="d-flex align-items-center">
+            <img src="{% static 'logo.png' %}" style="width: 50px; margin-right: 15px;">
+            <h1 class="m-0 fs-4">Чудо Обувь</h1>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+
+            <!-- Кнопка Заказов для Менеджера/Админа -->
+            {% if request.session.role_id == 1 or request.session.role_id == 2 %}
+                <a href="{% url 'manager_orders' %}" class="btn btn-outline-dark">Заказы</a>
+                <a href="{% url 'cart' %}" class="btn btn-outline-dark">Корзина</a>
+            {% endif %}
+
+            <!-- Вход/Выход -->
+            {% if request.session.user_id %}
+                <a href="{% url 'logout' %}" class="btn btn-outline-dark">Выйти</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-outline-dark">Войти</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Форма фильтров и поиска (только для авторизованных) -->
+    {% if request.session.user_id %}
+    <div class="container mt-4">
+        <div class="card p-3 mb-4">
+            <form method="get" id="filter-form">
+                <!-- Скрытые поля для сохранения параметров -->
+                <input type="hidden" name="sort" value="{{ current_sort|default:'' }}">
+                <input type="hidden" name="category" value="{{ current_category|default:'' }}">
+
+                <div class="row">
+                    <!-- Поиск -->
+                    <div class="col-md-4">
+                        <label>Поиск:</label>
+                        <input type="text" name="search" class="form-control" value="{{ current_search|default:'' }}"
+                               oninput="document.getElementById('filter-form').submit();">
+                    </div>
+
+                    <!-- Категория -->
+                    <div class="col-md-4">
+                        <label>Категория:</label>
+                        <select name="category" class="form-select" onchange="document.getElementById('filter-form').submit();">
+                            <option value="">Все категории</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat.categoryid }}" {% if cat.categoryid|stringformat:"s" == current_category %}selected{% endif %}>
+                                    {{ cat.category }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Сортировка -->
+                    <div class="col-md-4">
+                        <label>Сортировка по цене:</label>
+                        <select name="sort" class="form-select" onchange="document.getElementById('filter-form').submit();">
+                            <option value="">По умолчанию</option>
+                            <option value="asc" {% if current_sort == 'asc' %}selected{% endif %}>По возрастанию</option>
+                            <option value="desc" {% if current_sort == 'desc' %}selected{% endif %}>По убыванию</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Каталог -->
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>Каталог</h2>
+        </div>
+
+        {% for p in products %}
+            <div class="card mb-3 p-3" style="background-color: {{ p.bg_color }};">
+                <div class="row align-items-center">
+                    <div class="col-md-2">
+                        <img src="{% if p.images %}{% static p.images %}{% else %}{% static 'picture.png' %}{% endif %}" class="img-fluid">
+                    </div>
+                    <div class="col-md-7">
+                        <h5>{{ p.productionid.production }} | {{ p.tovarnameid.tovarname }}</h5>
+                        <p class="mb-1">Категория: {{ p.categoryid.category }}</p>
+                        <p class="mb-1">Количество: {{ p.count_as_word }}</p>
+                        <a href="{% url 'product_detail' p.productsid %}" class="btn btn-sm mt-2 text-white" style="background-color: #70B2AF;">Подробнее</a>
+                    </div>
+                    <div class="col-md-3 text-end">
+                        {% if p.sale_price %}
+                            <div class="fs-5 fw-bold">{{ p.sale_price }} Р</div>
+                            <div class="text-muted text-decoration-line-through">{{ p.price }} Р</div>
+                        {% else %}
+                            <div class="fs-5 fw-bold">{{ p.price }} Р</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Скрипт для возврата фокуса в поиск -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var searchInput = document.querySelector('input[name="search"]');
+            if (searchInput && searchInput.value.trim() !== '') {
+                searchInput.focus();
+                searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length);
+            }
+        });
+    </script>
+</body>
+</html>

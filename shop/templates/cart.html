@@ -1,0 +1,38 @@
+{% load django_bootstrap5 %}
+<!DOCTYPE html>
+<html>
+<head>
+    {% bootstrap_css %}
+    <title>Корзина</title>
+</head>
+<body>
+    <div class="container mt-4">
+        <h1>Корзина</h1>
+        {% if cart_items %}
+            <table class="table table-bordered">
+                <tr><th>Товар</th><th>Размер</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr>
+                {% for item in cart_items %}
+                    <tr>
+                        <td>{{ item.product.tovarnameid.tovarname }}</td>
+                        <td>{{ item.si.sizeid.size }}</td>
+                        <td>{{ item.count }}</td>
+                        <td>{{ item.price }} Р</td>
+                        <td>{{ item.total }} Р</td>
+                    </tr>
+                {% endfor %}
+                <tr>
+                    <td colspan="4" class="text-end"><b>Итого:</b></td>
+                    <td><b>{{ total_sum }} Р</b></td>
+                </tr>
+            </table>
+            <form method="post" action="{% url 'checkout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-lg text-white" style="background-color: #70B2AF;">Оформить заказ</button>
+            </form>
+        {% else %}
+            <p>Корзина пуста</p>
+        {% endif %}
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary mt-3">← На главную</a>
+    </div>
+</body>
+</html>

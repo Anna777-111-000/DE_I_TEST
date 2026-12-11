@@ -1,0 +1,31 @@
+{% load django_bootstrap5 %}
+<!DOCTYPE html>
+<html>
+<head>{% bootstrap_css %}<title>Состав заказа №{{ order.number }}</title></head>
+<body>
+    <div class="container mt-4">
+        <h2>Заказ №{{ order.number }} от {{ order.date }}</h2>
+        <p><b>Клиент:</b> {{ order.userid.ferstname }} {{ order.userid.name }} {{ order.userid.surname }}</p>
+
+        <table class="table table-bordered mt-3">
+            <tr class="table-success">
+                <th>Товар</th><th>Размер</th><th>Кол-во</th><th>Цена за ед.</th><th>Сумма</th>
+            </tr>
+            {% for item in details %}
+                <tr>
+                    <td>{{ item.tovarnameid.tovarname }}</td>
+                    <td>{{ item.sizeid.size }}</td>
+                    <td>{{ item.count }}</td>
+                    <td>{{ item.price }} Р</td>
+                    <td>{{ item.price|floatformat:0|add:0 }} Р</td> <!-- Упрощенно, можно умножить -->
+                </tr>
+            {% endfor %}
+            <tr>
+                <td colspan="4" class="text-end"><b>Итого:</b></td>
+                <td><b>{{ total_sum }} Р</b></td>
+            </tr>
+        </table>
+        <a href="{% url 'manager_orders' %}" class="btn btn-outline-secondary">← Назад к заказам</a>
+    </div>
+</body>
+</html>

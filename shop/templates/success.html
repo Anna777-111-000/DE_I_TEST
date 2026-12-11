@@ -1,0 +1,12 @@
+{% load django_bootstrap5 %}
+<!DOCTYPE html>
+<html>
+<head>{% bootstrap_css %}<title>Заказ оформлен</title></head>
+<body>
+    <div class="container mt-4 text-center">
+        <h1 class="text-success">Спасибо!</h1>
+        <p>Ваш заказ №{{ order.number }} успешно оформлен.</p>
+        <a href="{% url 'home' %}" class="btn text-white" style="background-color: #70B2AF;">Вернуться в каталог</a>
+    </div>
+</body>
+</html>

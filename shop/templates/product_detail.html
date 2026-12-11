@@ -1,0 +1,41 @@
+{% load static %}
+{% load django_bootstrap5 %}
+<!DOCTYPE html>
+<html>
+<head>
+    {% bootstrap_css %}
+    <title>{{ product.tovarnameid.tovarname }}</title>
+</head>
+<body>
+    <div class="container mt-4">
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary mb-3">← Назад в каталог</a>
+
+        <div class="card p-3">
+            <div class="row">
+                <div class="col-md-4">
+                    <img src="{% if product.images %}{% static product.images %}{% else %}{% static 'picture.png' %}{% endif %}" class="img-fluid">
+                </div>
+                <div class="col-md-8">
+                    <h2>{{ product.productionid.production }} | {{ product.tovarnameid.tovarname }}</h2>
+                    <p><b>Категория:</b> {{ product.categoryid.category }}</p>
+                    <p><b>Состав:</b> {{ product.content }}</p>
+                    <p><b>Описание:</b> {{ product.deskription }}</p>
+                    <p class="fs-4 fw-bold" style="color: #70B2AF;">Цена: {% if product.sale_price %}{{ product.sale_price }}{% else %}{{ product.price }}{% endif %} Р</p>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="mt-4">Доступные размеры:</h3>
+        <ul class="list-group">
+            {% for item in stock_items %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    Размер: <b>{{ item.sizeid.size }}</b> (в наличии {{ item.count }} шт.)
+                    <a href="{% url 'add_to_cart' item.stockitemsid %}" class="btn btn-sm text-white" style="background-color: #70B2AF;">Добавить в корзину</a>
+                </li>
+            {% empty %}
+                <li class="list-group-item">Нет в наличии</li>
+            {% endfor %}
+        </ul>
+    </div>
+</body>
+</html>
